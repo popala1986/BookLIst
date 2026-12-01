@@ -61,9 +61,26 @@ class BookRepositoryTest {
         book("Lód", false, anna);
         book("Solaris", false, jan);
 
-        List<Book> wishlist = bookRepository.findByOwnerUsernameAndOwnedOrderByTitleAsc("anna", false);
+        List<Book> wishlist = bookRepository.findWishlist("anna");
 
         assertThat(wishlist).extracting(Book::getTitle).containsExactly("Lód");
+    }
+
+    @Test
+    @DisplayName("Wishlist follows the user's order; books without a position come last, oldest first")
+    void shouldSortWishlistByPosition() {
+        Book third = book("A pierwsza alfabetycznie", false, anna);
+        Book first = book("Zielona", false, anna);
+        Book second = book("Mała", false, anna);
+        book("Dodana później", false, anna);
+        book("Jeszcze później", false, anna);
+        first.setWishlistPosition(0);
+        second.setWishlistPosition(1);
+        third.setWishlistPosition(2);
+        bookRepository.flush();
+
+        assertThat(bookRepository.findWishlist("anna")).extracting(Book::getTitle)
+                .containsExactly("Zielona", "Mała", "A pierwsza alfabetycznie", "Dodana później", "Jeszcze później");
     }
 
     @Test

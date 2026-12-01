@@ -73,7 +73,7 @@ class BookServiceTest {
     @Test
     @DisplayName("should list the wishlist of the user")
     void findUnownedBooks_shouldQueryUnowned() {
-        when(bookRepository.findByOwnerUsernameAndOwnedOrderByTitleAsc(USER, false)).thenReturn(List.of(bookEntity2));
+        when(bookRepository.findWishlist(USER)).thenReturn(List.of(bookEntity2));
         when(bookMapper.toDtoList(List.of(bookEntity2))).thenReturn(List.of(bookDto2));
 
         assertThat(bookService.findUnownedBooks(USER)).containsExactly(bookDto2);
@@ -118,9 +118,63 @@ class BookServiceTest {
         Book book = new Book(2L, "Lód", "Dukaj", false, "url2");
         when(bookRepository.findByIdAndOwnerUsername(2L, USER)).thenReturn(Optional.of(book));
 
+        book.setWishlistPosition(3);
+
         bookService.markAsOwned(2L, USER);
 
         assertThat(book.isOwned()).isTrue();
+        assertThat(book.getWishlistPosition()).as("the collection has no wishlist position").isNull();
+    }
+
+    private List<Book> wishlist(String... titles) {
+        List<Book> books = new java.util.ArrayList<>();
+        for (int i = 0; i < titles.length; i++) {
+            books.add(new Book(10L + i, titles[i], "Autor", false, "url"));
+        }
+        // Like the database: sorted by position, books without one last.
+        when(bookRepository.findWishlist(USER)).thenAnswer(invocation -> books.stream()
+                .sorted(java.util.Comparator.comparing(Book::getWishlistPosition,
+                        java.util.Comparator.nullsLast(Integer::compare)))
+                .toList());
+        return books;
+    }
+
+    private static List<String> byPosition(List<Book> books) {
+        return books.stream()
+                .sorted(java.util.Comparator.comparing(Book::getWishlistPosition))
+                .map(Book::getTitle)
+                .toList();
+    }
+
+    @Test
+    @DisplayName("should move a wishlist book up and down, staying put at the ends")
+    void moveInWishlist_shouldMoveOnePlace() {
+        List<Book> books = wishlist("A", "B", "C");
+
+        bookService.moveInWishlist(12L, USER, -1);
+        assertThat(byPosition(books)).containsExactly("A", "C", "B");
+
+        bookService.moveInWishlist(10L, USER, -1);
+        assertThat(byPosition(books)).containsExactly("A", "C", "B");
+    }
+
+    @Test
+    @DisplayName("moving a book that is not on the user's wishlist throws")
+    void moveInWishlist_shouldThrowForOtherBook() {
+        wishlist("A", "B");
+
+        assertThatThrownBy(() -> bookService.moveInWishlist(99L, USER, 1)).isInstanceOf(BookNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("should save a new order, ignore foreign ids and keep unlisted books at the end")
+    void reorderWishlist_shouldApplyOrder() {
+        List<Book> books = wishlist("A", "B", "C", "D");
+
+        bookService.reorderWishlist(List.of(13L, 999L, 11L, 13L), USER);
+
+        assertThat(byPosition(books)).containsExactly("D", "B", "A", "C");
+        assertThat(books).extracting(Book::getWishlistPosition).containsExactlyInAnyOrder(0, 1, 2, 3);
     }
 
     @Test

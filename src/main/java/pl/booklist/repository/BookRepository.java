@@ -27,6 +27,14 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      */
     List<Book> findByOwnerUsernameAndOwnedOrderByTitleAsc(String username, boolean owned);
 
+    /**
+     * The user's wishlist in the order the user set. Books without a position (added later)
+     * come last, oldest first.
+     */
+    @Query("select b from Book b where b.owner.username = :username and b.owned = false "
+            + "order by b.wishlistPosition asc nulls last, b.id asc")
+    List<Book> findWishlist(@Param("username") String username);
+
     Optional<Book> findByIdAndOwnerUsername(Long id, String username);
 
     long countByOwnerAndOwned(AppUser owner, boolean owned);

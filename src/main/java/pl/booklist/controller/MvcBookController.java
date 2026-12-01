@@ -1,6 +1,7 @@
 package pl.booklist.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -8,13 +9,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pl.booklist.dto.BookDTO;
 import pl.booklist.exception.BookNotFoundException;
 import pl.booklist.service.BookService;
 
 import java.security.Principal;
+import java.util.List;
 
 /**
  * Controller for the Thymeleaf pages: the book lists and the add-book form.
@@ -77,6 +81,30 @@ public class MvcBookController {
             redirectAttributes.addFlashAttribute("error", "Nie znaleziono tej książki.");
         }
         return "redirect:/#collection";
+    }
+
+    /**
+     * Arrow buttons on the wishlist: move a book one place up or down.
+     * With JavaScript on, the page moves the card itself and saves through {@link #saveWishlistOrder}.
+     */
+    @PostMapping("/books/wishlist/{id}/{direction:up|down}")
+    public String moveInWishlist(@PathVariable Long id, @PathVariable String direction,
+                                 Principal principal, RedirectAttributes redirectAttributes) {
+        try {
+            bookService.moveInWishlist(id, principal.getName(), "up".equals(direction) ? -1 : 1);
+        } catch (BookNotFoundException e) {
+            redirectAttributes.addFlashAttribute("error", "Nie znaleziono tej książki na liście życzeń.");
+        }
+        return "redirect:/#wishlist";
+    }
+
+    /**
+     * Saves the whole wishlist order after drag and drop: a JSON list of book ids, first = most wanted.
+     */
+    @PostMapping("/books/wishlist/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void saveWishlistOrder(@RequestBody List<Long> orderedIds, Principal principal) {
+        bookService.reorderWishlist(orderedIds, principal.getName());
     }
 
     @PostMapping("/books/refreshCover/{id}")

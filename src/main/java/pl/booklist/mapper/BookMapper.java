@@ -11,6 +11,7 @@ import java.util.List;
 public interface BookMapper {
     BookDTO toDto(Book book);
     @Mapping(target = "owner", ignore = true)
+    @Mapping(target = "wishlistPosition", ignore = true)
     Book toEntity(BookDTO dto);
 
     List<BookDTO> toDtoList(List<Book> books);

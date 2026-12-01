@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <title th:text="${title} + ' · BookList'">BookList</title>
+    <meta name="csrf-header" th:if="${_csrf}" th:content="${_csrf.headerName}">
+    <meta name="csrf-token" th:if="${_csrf}" th:content="${_csrf.token}">
     <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
     <script th:src="@{/js/app.js}" defer></script>
