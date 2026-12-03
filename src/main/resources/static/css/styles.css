@@ -213,6 +213,15 @@ html:not(.js) .tabs { display: none; }
 
 .book-actions { display: grid; gap: 6px; padding: 8px 12px 12px; }
 .book-actions form { margin: 0; }
+.order-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.order-buttons .btn:disabled { opacity: .35; cursor: default; }
+.badge-rank { background: var(--primary); color: #fff; min-width: 26px; text-align: center; }
+.shelf-hint { margin: -6px 0 16px; font-size: .9rem; }
+[data-sortable] .book-card { cursor: grab; }
+[data-sortable] .book-card.is-dragging { opacity: .4; transform: none; }
+[data-sortable] .book-card.is-moved { animation: moved .6s ease; }
+@keyframes moved { from { box-shadow: 0 0 0 3px var(--primary); } to { box-shadow: var(--shadow-sm); } }
+.order-status { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20; margin: 0; }
 
 /* ===== Empty states ===== */
 .empty { padding: 48px 24px; text-align: center; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }

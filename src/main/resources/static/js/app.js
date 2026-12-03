@@ -10,6 +10,7 @@
         setupTabs();
         setupSearch();
         setupAddForm();
+        setupWishlistOrder();
     });
 
     // Broken or missing cover images fall back to the default cover.
@@ -141,6 +142,118 @@
                 button.textContent = button.dataset.loadingText;
             }
             button.disabled = true;
+        });
+    }
+
+    // Wishlist order: arrow buttons and drag and drop move the cards and save the new order
+    // without reloading. Without JavaScript the arrow buttons are normal forms.
+    function setupWishlistOrder() {
+        var grid = document.querySelector('[data-sortable]');
+        if (!grid) return;
+        var headerMeta = document.querySelector('meta[name="csrf-header"]');
+        var tokenMeta = document.querySelector('meta[name="csrf-token"]');
+
+        var cards = function () { return Array.prototype.slice.call(grid.querySelectorAll('.book-card')); };
+        var orderOf = function () { return cards().map(function (card) { return card.dataset.id; }).join(','); };
+
+        var refresh = function () {
+            var all = cards();
+            all.forEach(function (card, index) {
+                var rank = card.querySelector('.badge-rank');
+                if (rank) rank.textContent = index + 1;
+                var up = card.querySelector('[data-move="-1"] button');
+                var down = card.querySelector('[data-move="1"] button');
+                if (up) up.disabled = index === 0;
+                if (down) down.disabled = index === all.length - 1;
+            });
+        };
+
+        var showError = function () {
+            if (document.querySelector('.order-status')) return;
+            var alert = document.createElement('div');
+            alert.className = 'alert alert-error order-status';
+            alert.setAttribute('role', 'alert');
+            alert.textContent = 'Nie udało się zapisać kolejności. Odśwież stronę i spróbuj jeszcze raz.';
+            document.body.appendChild(alert);
+            setTimeout(function () { alert.remove(); }, 6000);
+        };
+
+        var save = function () {
+            var headers = { 'Content-Type': 'application/json' };
+            if (headerMeta && tokenMeta) headers[headerMeta.content] = tokenMeta.content;
+            fetch(grid.dataset.orderUrl, {
+                method: 'POST',
+                headers: headers,
+                credentials: 'same-origin',
+                body: JSON.stringify(cards().map(function (card) { return Number(card.dataset.id); }))
+            }).then(function (response) {
+                if (!response.ok) showError();
+            }).catch(showError);
+        };
+
+        var highlight = function (card) {
+            card.classList.remove('is-moved');
+            void card.offsetWidth; // restart the animation
+            card.classList.add('is-moved');
+        };
+
+        // Arrows
+        grid.querySelectorAll('form[data-move]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var card = form.closest('.book-card');
+                if (form.dataset.move === '-1' && card.previousElementSibling) {
+                    grid.insertBefore(card, card.previousElementSibling);
+                } else if (form.dataset.move === '1' && card.nextElementSibling) {
+                    grid.insertBefore(card.nextElementSibling, card);
+                } else {
+                    return;
+                }
+                refresh();
+                highlight(card);
+                save();
+                var button = form.querySelector('button');
+                if (button.disabled) {
+                    var other = card.querySelector('form[data-move]:not([data-move="' + form.dataset.move + '"]) button');
+                    if (other) other.focus();
+                } else {
+                    button.focus();
+                }
+                card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            });
+        });
+
+        // Drag and drop (mouse)
+        var dragged = null;
+        var before = '';
+        grid.addEventListener('dragstart', function (event) {
+            dragged = event.target.closest('.book-card');
+            if (!dragged) return;
+            before = orderOf();
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', dragged.dataset.id);
+            setTimeout(function () { if (dragged) dragged.classList.add('is-dragging'); }, 0);
+        });
+        grid.addEventListener('dragover', function (event) {
+            if (!dragged) return;
+            event.preventDefault();
+            var target = event.target.closest('.book-card');
+            if (!target || target === dragged) return;
+            var rect = target.getBoundingClientRect();
+            var after = event.clientX > rect.left + rect.width / 2;
+            grid.insertBefore(dragged, after ? target.nextElementSibling : target);
+        });
+        grid.addEventListener('drop', function (event) { event.preventDefault(); });
+        grid.addEventListener('dragend', function () {
+            if (!dragged) return;
+            dragged.classList.remove('is-dragging');
+            var card = dragged;
+            dragged = null;
+            if (orderOf() !== before) {
+                refresh();
+                highlight(card);
+                save();
+            }
         });
     }
 })();

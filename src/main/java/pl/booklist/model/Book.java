@@ -52,6 +52,13 @@ public class Book {
     private String coverUrl;
 
     /**
+     * Place on the wishlist chosen by the user (0 = first). Empty for books in the collection
+     * and for books added after the last reordering; those go to the end of the wishlist.
+     */
+    @Column(name = "wishlist_position")
+    private Integer wishlistPosition;
+
+    /**
      * The user this book belongs to.
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -118,6 +125,14 @@ public class Book {
 
     public void setOwner(AppUser owner) {
         this.owner = owner;
+    }
+
+    public Integer getWishlistPosition() {
+        return wishlistPosition;
+    }
+
+    public void setWishlistPosition(Integer wishlistPosition) {
+        this.wishlistPosition = wishlistPosition;
     }
 
     public boolean isOwned() {
