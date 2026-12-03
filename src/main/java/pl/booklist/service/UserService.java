@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.booklist.exception.UsernameTakenException;
 import pl.booklist.model.AppUser;
 import pl.booklist.model.Role;
+import pl.booklist.model.Theme;
 import pl.booklist.repository.BookRepository;
 import pl.booklist.repository.UserRepository;
 import pl.booklist.security.LoginAttemptService;
@@ -118,6 +119,21 @@ public class UserService implements UserDetailsService {
         user.setPassword(passwordEncoder.encode(newPassword));
         logger.info("User {} changed their password", user.getUsername());
         return true;
+    }
+
+    /**
+     * @return the look chosen by the user, or the default one for unknown users
+     */
+    @Transactional(readOnly = true)
+    public Theme themeOf(String username) {
+        return userRepository.findByUsernameIgnoreCase(username).map(AppUser::getTheme).orElse(Theme.DEFAULT);
+    }
+
+    @Transactional
+    public void changeTheme(String username, Theme theme) {
+        userRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new UsernameNotFoundException(username))
+                .setTheme(theme);
     }
 
     /**

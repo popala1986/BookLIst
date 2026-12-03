@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<html lang="pl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Moja biblioteka')}"></head>
-<body>
+<body class="has-nav" th:data-theme="${theme}">
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="container page">
@@ -9,6 +9,7 @@
 
     <section class="page-head">
         <div>
+            <p class="eyebrow">Cześć, <span sec:authentication="name">user</span></p>
             <h1>Moja biblioteka</h1>
             <p class="muted">
                 <strong th:text="${#lists.size(ownedBooks)}">0</strong> w kolekcji ·
@@ -22,18 +23,10 @@
         </label>
     </section>
 
-    <nav class="tabs" data-tabs aria-label="Sekcje biblioteki">
-        <a class="tab" href="#collection" data-tab="collection">
-            Moja kolekcja <span class="count" th:text="${#lists.size(ownedBooks)}">0</span>
-        </a>
-        <a class="tab" href="#wishlist" data-tab="wishlist">
-            Lista życzeń <span class="count" th:text="${#lists.size(wishlistBooks)}">0</span>
-        </a>
-    </nav>
 
     <!-- ===== Kolekcja ===== -->
     <section id="shelf-collection" class="shelf" data-panel="collection">
-        <h2 class="shelf-title">Moja kolekcja</h2>
+        <h2 class="shelf-title">Moja kolekcja <span class="shelf-count" th:text="${#lists.size(ownedBooks)}">0</span></h2>
 
         <div class="book-grid" th:unless="${#lists.isEmpty(ownedBooks)}">
             <article th:each="book : ${ownedBooks}" class="book-card"
@@ -42,20 +35,19 @@
                     <img th:src="${book.coverUrl}" th:alt="'Okładka: ' + ${book.title}" loading="lazy"
                          data-fallback="/images/default-cover.jpg">
                     <span class="badge badge-owned">Mam</span>
+                    <form class="cover-delete" th:action="@{/books/delete/{id}(id=${book.id})}" method="post"
+                          th:attr="data-confirm='Usunąć „' + ${book.title} + '” z kolekcji?'">
+                        <button type="submit" class="icon-btn" th:attr="aria-label='Usuń „' + ${book.title} + '”'" title="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </form>
                 </div>
                 <div class="book-info">
                     <h3 class="book-title" th:text="${book.title}">Tytuł</h3>
                     <p class="book-author" th:text="${book.author}">Autor</p>
                 </div>
-                <div class="book-actions">
-                    <form th:if="${book.coverUrl == '/images/default-cover.jpg'}"
-                          th:action="@{/books/refreshCover/{id}(id=${book.id})}" method="post">
+                <div class="book-actions" th:if="${book.coverUrl == '/images/default-cover.jpg'}">
+                    <form th:action="@{/books/refreshCover/{id}(id=${book.id})}" method="post">
                         <input type="hidden" name="tab" value="collection">
                         <button type="submit" class="btn btn-ghost btn-sm btn-block">↻ Szukaj okładki</button>
-                    </form>
-                    <form th:action="@{/books/delete/{id}(id=${book.id})}" method="post"
-                          th:attr="data-confirm='Usunąć „' + ${book.title} + '” z kolekcji?'">
-                        <button type="submit" class="btn btn-danger-ghost btn-sm btn-block">Usuń</button>
                     </form>
                 </div>
             </article>
@@ -69,7 +61,7 @@
 
     <!-- ===== Lista życzeń ===== -->
     <section id="shelf-wishlist" class="shelf" data-panel="wishlist">
-        <h2 class="shelf-title">Lista życzeń</h2>
+        <h2 class="shelf-title">Lista życzeń <span class="shelf-count" th:text="${#lists.size(wishlistBooks)}">0</span></h2>
 
         <p class="shelf-hint muted" th:if="${#lists.size(wishlistBooks) > 1}">
             Ustaw kolejność strzałkami <span aria-hidden="true">↑ ↓</span><span class="hide-sm"> albo przeciągnij okładkę myszką</span>. Najbardziej wyczekiwana na początku.
@@ -82,33 +74,33 @@
                     <img th:src="${book.coverUrl}" th:alt="'Okładka: ' + ${book.title}" loading="lazy" draggable="false"
                          data-fallback="/images/default-cover.jpg">
                     <span class="badge badge-rank" th:text="${stat.count}" title="Miejsce na liście życzeń">1</span>
+                    <form class="cover-delete" th:action="@{/books/delete/{id}(id=${book.id})}" method="post"
+                          th:attr="data-confirm='Usunąć „' + ${book.title} + '” z listy życzeń?'">
+                        <button type="submit" class="icon-btn" th:attr="aria-label='Usuń „' + ${book.title} + '”'" title="Usuń"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </form>
+                    <div class="order-buttons cover-order" th:if="${stat.size > 1}">
+                        <form th:action="@{/books/wishlist/{id}/up(id=${book.id})}" method="post" data-move="-1">
+                            <button type="submit" class="btn btn-ghost btn-sm btn-icon" th:disabled="${stat.first}"
+                                    th:attr="aria-label='Przesuń „' + ${book.title} + '” wyżej'" title="Wyżej">↑</button>
+                        </form>
+                        <form th:action="@{/books/wishlist/{id}/down(id=${book.id})}" method="post" data-move="1">
+                            <button type="submit" class="btn btn-ghost btn-sm btn-icon" th:disabled="${stat.last}"
+                                    th:attr="aria-label='Przesuń „' + ${book.title} + '” niżej'" title="Niżej">↓</button>
+                        </form>
+                    </div>
                 </div>
                 <div class="book-info">
                     <h3 class="book-title" th:text="${book.title}">Tytuł</h3>
                     <p class="book-author" th:text="${book.author}">Autor</p>
                 </div>
                 <div class="book-actions">
-                    <div class="order-buttons" th:if="${stat.size > 1}">
-                        <form th:action="@{/books/wishlist/{id}/up(id=${book.id})}" method="post" data-move="-1">
-                            <button type="submit" class="btn btn-ghost btn-sm btn-block" th:disabled="${stat.first}"
-                                    th:attr="aria-label='Przesuń „' + ${book.title} + '” wyżej'" title="Wyżej">↑</button>
-                        </form>
-                        <form th:action="@{/books/wishlist/{id}/down(id=${book.id})}" method="post" data-move="1">
-                            <button type="submit" class="btn btn-ghost btn-sm btn-block" th:disabled="${stat.last}"
-                                    th:attr="aria-label='Przesuń „' + ${book.title} + '” niżej'" title="Niżej">↓</button>
-                        </form>
-                    </div>
                     <form th:action="@{/books/moveToOwned/{id}(id=${book.id})}" method="post">
-                        <button type="submit" class="btn btn-success btn-sm btn-block">✓ Mam ją</button>
+                        <button type="submit" class="btn btn-success btn-sm btn-block" title="Przenieś do kolekcji">✓ Mam ją</button>
                     </form>
                     <form th:if="${book.coverUrl == '/images/default-cover.jpg'}"
                           th:action="@{/books/refreshCover/{id}(id=${book.id})}" method="post">
                         <input type="hidden" name="tab" value="wishlist">
                         <button type="submit" class="btn btn-ghost btn-sm btn-block">↻ Szukaj okładki</button>
-                    </form>
-                    <form th:action="@{/books/delete/{id}(id=${book.id})}" method="post"
-                          th:attr="data-confirm='Usunąć „' + ${book.title} + '” z listy życzeń?'">
-                        <button type="submit" class="btn btn-danger-ghost btn-sm btn-block">Usuń</button>
                     </form>
                 </div>
             </article>

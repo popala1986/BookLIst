@@ -9,12 +9,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pl.booklist.dto.ChangePasswordForm;
+import pl.booklist.model.Theme;
 import pl.booklist.service.UserService;
 
 /**
- * The logged-in user's own account: changing the password.
+ * The logged-in user's own account ("Moje konto"): the look of the app and the password.
  */
 @Controller
 @RequestMapping("/account")
@@ -24,6 +26,21 @@ public class AccountController {
 
     public AccountController(UserService userService) {
         this.userService = userService;
+    }
+
+    @GetMapping
+    public String account(Model model) {
+        model.addAttribute("themes", Theme.values());
+        return "account";
+    }
+
+    @PostMapping("/theme")
+    public String changeTheme(@RequestParam String theme, Authentication authentication,
+                              RedirectAttributes redirectAttributes) {
+        Theme chosen = Theme.fromName(theme);
+        userService.changeTheme(authentication.getName(), chosen);
+        redirectAttributes.addFlashAttribute("message", "Wygląd zmieniony na „" + chosen.getLabel() + "”.");
+        return "redirect:/account";
     }
 
     @GetMapping("/password")
