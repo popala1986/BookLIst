@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Moje konto')}"></head>
+<body class="has-nav" th:data-theme="${theme}">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="page-head">
+        <div>
+            <h1>Moje konto</h1>
+            <p class="muted">Zalogowano jako <strong sec:authentication="name">user</strong>.</p>
+        </div>
+    </section>
+
+    <div class="account-grid">
+        <section class="card" id="wyglad">
+            <h2>Zmień wygląd</h2>
+            <p class="muted">Wybierz motyw. Zapamiętamy go na Twoim koncie, więc będzie taki sam na telefonie i komputerze.</p>
+            <form th:action="@{/account/theme}" method="post">
+                <fieldset class="theme-options">
+                    <legend class="visually-hidden">Motyw</legend>
+                    <label th:each="t : ${themes}" class="theme-option" th:classappend="'theme-' + ${t.css}">
+                        <input type="radio" name="theme" th:value="${t.name()}" th:checked="${t.css == theme}">
+                        <span class="theme-card">
+                            <span class="theme-swatch" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="theme-name"><span th:text="${t.label}">Róż pudrowy</span><span class="theme-check">✓</span></span>
+                            <span class="theme-desc" th:text="${t.description}">Opis</span>
+                        </span>
+                    </label>
+                </fieldset>
+                <button type="submit" class="btn btn-primary">Zapisz wygląd</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Bezpieczeństwo</h2>
+            <p class="muted">Hasło możesz zmienić w każdej chwili. Inne urządzenia poproszą wtedy o nowe hasło.</p>
+            <div class="account-actions">
+                <a class="btn btn-ghost" th:href="@{/account/password}">Zmień hasło</a>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-ghost">Wyloguj się</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

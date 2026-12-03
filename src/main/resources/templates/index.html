@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Moja biblioteka')}"></head>
-<body>
+<body class="has-nav" th:data-theme="${theme}">
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="container page">
@@ -22,14 +22,6 @@
         </label>
     </section>
 
-    <nav class="tabs" data-tabs aria-label="Sekcje biblioteki">
-        <a class="tab" href="#collection" data-tab="collection">
-            Moja kolekcja <span class="count" th:text="${#lists.size(ownedBooks)}">0</span>
-        </a>
-        <a class="tab" href="#wishlist" data-tab="wishlist">
-            Lista życzeń <span class="count" th:text="${#lists.size(wishlistBooks)}">0</span>
-        </a>
-    </nav>
 
     <!-- ===== Kolekcja ===== -->
     <section id="shelf-collection" class="shelf" data-panel="collection">

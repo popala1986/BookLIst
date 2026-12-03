@@ -39,7 +39,7 @@ public class SecurityConfig {
         String key = rememberMeKey.isBlank() ? UUID.randomUUID().toString() : rememberMeKey;
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/favicon.svg",
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/fonts/**", "/favicon.svg",
                                 "/login", "/register", "/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

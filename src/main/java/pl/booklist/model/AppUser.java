@@ -31,6 +31,13 @@ public class AppUser {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /**
+     * Chosen look of the app. Empty for accounts that never chose one (they get {@link Theme#DEFAULT}).
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Theme theme;
+
     public AppUser() {
     }
 
@@ -71,5 +78,13 @@ public class AppUser {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Theme getTheme() {
+        return theme == null ? Theme.DEFAULT : theme;
+    }
+
+    public void setTheme(Theme theme) {
+        this.theme = theme;
     }
 }

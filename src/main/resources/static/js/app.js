@@ -11,7 +11,17 @@
         setupSearch();
         setupAddForm();
         setupWishlistOrder();
+        setupThemePreview();
     });
+
+    // "Zmień wygląd": the page shows the chosen theme right away, before it is saved.
+    function setupThemePreview() {
+        document.querySelectorAll('input[name="theme"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                document.body.dataset.theme = radio.value.toLowerCase();
+            });
+        });
+    }
 
     // Broken or missing cover images fall back to the default cover.
     function setupCoverFallbacks(root) {
@@ -52,9 +62,10 @@
 
     // Tabs switch between the collection and the wishlist; the URL hash remembers the choice.
     function setupTabs() {
+        // The tab links live in the main menu on every page; they switch shelves only on the library page.
         var tabs = document.querySelectorAll('[data-tab]');
-        if (!tabs.length) return;
         var panels = document.querySelectorAll('[data-panel]');
+        if (!tabs.length || !panels.length) return;
 
         var show = function (name) {
             tabs.forEach(function (tab) {
