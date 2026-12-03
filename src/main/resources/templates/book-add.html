@@ -10,13 +10,29 @@
     <div class="add-layout">
         <section class="card">
             <h1>Dodaj książkę do listy życzeń</h1>
-            <p class="muted">Wystarczy tytuł i autor. Jeśli nie podasz okładki, poszukamy jej w Google Books i Open Library.</p>
+            <p class="muted">Wklej link z Empiku albo wpisz tytuł i autora. Jeśli nie podasz okładki, poszukamy jej w Google Books i Open Library.</p>
 
-            <form th:action="@{/add}" th:object="${newBook}" method="post" class="form" id="add-book-form" novalidate>
+            <form th:action="@{/add}" method="get" class="form link-form">
+                <div class="field" th:classappend="${linkError} ? 'has-error'">
+                    <label for="link">Link z Empiku <span class="optional">(opcjonalnie)</span></label>
+                    <div class="input-row">
+                        <input type="text" inputmode="url" id="link" name="link" th:value="${link}"
+                               placeholder="https://www.empik.com/…" autocomplete="off" th:autofocus="${link == null}">
+                        <button type="submit" class="btn btn-ghost" data-loading-text="Wczytuję…">Wczytaj</button>
+                    </div>
+                    <p class="field-hint" th:unless="${linkError != null or linkLoaded != null}">W aplikacji Empik: Udostępnij → Kopiuj link, a potem wklej tutaj. Tytuł, autor i okładka wpiszą się same.</p>
+                    <p class="field-error" th:if="${linkError}" th:text="${linkError}">Błąd</p>
+                    <p class="field-ok" th:if="${linkLoaded}">✓ Wczytano z Empiku. Sprawdź dane i kliknij „Dodaj do listy życzeń”.</p>
+                </div>
+            </form>
+
+            <div class="form-divider" aria-hidden="true"><span>albo wpisz ręcznie</span></div>
+
+            <form th:action="@{/add}" th:object="${newBook}" method="post" class="form add-form" id="add-book-form" novalidate>
                 <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
                     <label for="title">Tytuł</label>
-                    <input type="text" id="title" th:field="*{title}" required maxlength="50"
-                           placeholder="np. Robinson Crusoe" autofocus data-preview="title">
+                    <input type="text" id="title" th:field="*{title}" required maxlength="200"
+                           placeholder="np. Robinson Crusoe" data-preview="title">
                     <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Błąd</p>
                 </div>
 

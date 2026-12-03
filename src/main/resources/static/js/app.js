@@ -114,6 +114,15 @@
 
     // Add-book form: live preview and a loading state while the cover is looked up.
     function setupAddForm() {
+        var linkForm = document.querySelector('.link-form');
+        if (linkForm) {
+            linkForm.addEventListener('submit', function () {
+                var button = linkForm.querySelector('button[type="submit"]');
+                button.textContent = button.dataset.loadingText;
+                button.disabled = true;
+            });
+        }
+
         var form = document.getElementById('add-book-form');
         if (!form) return;
 

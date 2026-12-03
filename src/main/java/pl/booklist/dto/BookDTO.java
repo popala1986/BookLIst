@@ -24,7 +24,7 @@ public class BookDTO {
      * Title of the book. Cannot be blank and must not exceed 50 characters.
      */
     @NotBlank(message = "Podaj tytuł")
-    @Size(max = 50, message = "Tytuł może mieć najwyżej 50 znaków")
+    @Size(max = 200, message = "Tytuł może mieć najwyżej 200 znaków")
     private String title;
 
     /**

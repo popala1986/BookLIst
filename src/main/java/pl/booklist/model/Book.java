@@ -24,11 +24,11 @@ public class Book {
     private Long id;
 
     /**
-     * Title of the book. Cannot be blank and must not exceed 50 characters.
+     * Title of the book. Cannot be blank and must not exceed 200 characters.
      */
     @Column(name = "title", nullable = false)
     @NotBlank
-    @Size(max = 50)
+    @Size(max = 200)
     private String title;
 
     /**
