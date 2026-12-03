@@ -34,7 +34,7 @@ public class AppUser {
     /**
      * Chosen look of the app. Empty for accounts that never chose one (they get {@link Theme#DEFAULT}).
      */
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ThemeConverter.class)
     @Column(length = 20)
     private Theme theme;
 

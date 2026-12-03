@@ -10,7 +10,8 @@ import java.util.Locale;
 public enum Theme {
     ROSE("Róż pudrowy", "Ciepły róż i elegancka szeryfowa czcionka"),
     LAVENDER("Lawenda", "Spokojny fiolet i miękkie, zaokrąglone kształty"),
-    SAGE("Szałwia", "Naturalna zieleń i klasyczny, książkowy styl");
+    SAGE("Szałwia", "Naturalna zieleń i klasyczny, książkowy styl"),
+    MIDNIGHT("Nocny granat", "Czerń i niebieski, zawsze ciemny, do czytania wieczorem");
 
     public static final Theme DEFAULT = ROSE;
 

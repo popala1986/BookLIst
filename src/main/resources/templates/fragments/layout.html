@@ -29,7 +29,7 @@
             </a>
             <a class="nav-link" th:href="@{/#wishlist}" data-tab="wishlist">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                <span class="nav-label"><span class="nav-label-long">Lista </span>życzeń</span>
+                <span class="nav-label"><span class="nav-label-long">Lista życzeń</span><span class="nav-label-short">Życzenia</span></span>
                 <span class="count" th:if="${wishlistBooks != null}" th:text="${#lists.size(wishlistBooks)}">0</span>
             </a>
             <a class="nav-link nav-add" th:href="@{/add}" th:classappend="${currentPath == '/add'} ? 'is-active'" aria-label="Dodaj książkę">

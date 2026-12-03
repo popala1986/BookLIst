@@ -11,6 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.booklist.model.AppUser;
 import pl.booklist.model.Theme;
+import pl.booklist.model.ThemeConverter;
 import pl.booklist.repository.UserRepository;
 import pl.booklist.service.CoverService;
 
@@ -63,6 +64,7 @@ class ThemeTest {
                 .andExpect(content().string(containsString("Róż pudrowy")))
                 .andExpect(content().string(containsString("Lawenda")))
                 .andExpect(content().string(containsString("Szałwia")))
+                .andExpect(content().string(containsString("Nocny granat")))
                 .andExpect(content().string(containsString("value=\"ROSE\" checked")));
     }
 
@@ -80,6 +82,19 @@ class ThemeTest {
     }
 
     @Test
+    @DisplayName("the dark blue theme can be chosen too")
+    void changeToMidnight() throws Exception {
+        mockMvc.perform(post("/account/theme").with(httpBasic("admin", "admin-password")).with(csrf())
+                        .param("theme", "MIDNIGHT"))
+                .andExpect(redirectedUrl("/account"))
+                .andExpect(flash().attribute("message", containsString("Nocny granat")));
+
+        assertThat(adminTheme()).isEqualTo(Theme.MIDNIGHT);
+        mockMvc.perform(get("/").with(httpBasic("admin", "admin-password")))
+                .andExpect(content().string(containsString("data-theme=\"midnight\"")));
+    }
+
+    @Test
     @DisplayName("an unknown theme falls back to the default")
     void unknownTheme() throws Exception {
         mockMvc.perform(post("/account/theme").with(httpBasic("admin", "admin-password")).with(csrf())
@@ -89,6 +104,8 @@ class ThemeTest {
         assertThat(adminTheme()).isEqualTo(Theme.ROSE);
         assertThat(Theme.fromName("lavender")).isEqualTo(Theme.LAVENDER);
         assertThat(Theme.fromName(null)).isEqualTo(Theme.DEFAULT);
+        // a value from the database that is no longer a theme does not break the login
+        assertThat(new ThemeConverter().convertToEntityAttribute("OLD_THEME")).isEqualTo(Theme.DEFAULT);
     }
 
     @Test
