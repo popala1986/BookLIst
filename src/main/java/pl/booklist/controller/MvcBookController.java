@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pl.booklist.dto.BookDTO;
 import pl.booklist.exception.BookNotFoundException;
 import pl.booklist.service.BookService;
+import pl.booklist.service.LinkImportService;
 
 import java.security.Principal;
 import java.util.List;
@@ -28,9 +29,11 @@ import java.util.List;
 public class MvcBookController {
 
     private final BookService bookService;
+    private final LinkImportService linkImportService;
 
-    public MvcBookController(BookService bookService) {
+    public MvcBookController(BookService bookService, LinkImportService linkImportService) {
         this.bookService = bookService;
+        this.linkImportService = linkImportService;
     }
 
     @GetMapping("/")
@@ -40,9 +43,28 @@ public class MvcBookController {
         return "index";
     }
 
+    /**
+     * The add-book form. With {@code ?link=} (a link to a book on empik.com, or text shared from the
+     * Empik app that contains one) the title, author and cover are filled in from that page.
+     */
     @GetMapping("/add")
-    public String showAddForm(Model model) {
-        model.addAttribute("newBook", new BookDTO());
+    public String showAddForm(@RequestParam(required = false) String link, Model model) {
+        BookDTO newBook = new BookDTO();
+        if (link != null && !link.isBlank()) {
+            model.addAttribute("link", link.trim());
+            if (LinkImportService.findEmpikLink(link).isEmpty()) {
+                model.addAttribute("linkError", "To nie jest link do Empiku. Wklej adres strony książki z empik.com.");
+            } else {
+                linkImportService.importFrom(link).ifPresentOrElse(book -> {
+                    newBook.setTitle(book.title());
+                    newBook.setAuthor(book.author());
+                    newBook.setCoverUrl(book.coverUrl());
+                    model.addAttribute("linkLoaded", true);
+                }, () -> model.addAttribute("linkError",
+                        "Nie udało się odczytać książki z tego linku. Wpisz tytuł i autora ręcznie."));
+            }
+        }
+        model.addAttribute("newBook", newBook);
         return "book-add";
     }
 
