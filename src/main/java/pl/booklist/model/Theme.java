@@ -8,12 +8,12 @@ import java.util.Locale;
  * The {@link #cssName()} goes into {@code data-theme} on the page, see styles.css.
  */
 public enum Theme {
+    MIDNIGHT("Nocny granat", "Czerń i niebieski, nowoczesny i zawsze ciemny (domyślny)"),
     ROSE("Róż pudrowy", "Ciepły róż i elegancka szeryfowa czcionka"),
     LAVENDER("Lawenda", "Spokojny fiolet i miękkie, zaokrąglone kształty"),
-    SAGE("Szałwia", "Naturalna zieleń i klasyczny, książkowy styl"),
-    MIDNIGHT("Nocny granat", "Czerń i niebieski, zawsze ciemny, do czytania wieczorem");
+    SAGE("Szałwia", "Naturalna zieleń i klasyczny, książkowy styl");
 
-    public static final Theme DEFAULT = ROSE;
+    public static final Theme DEFAULT = MIDNIGHT;
 
     private final String label;
     private final String description;

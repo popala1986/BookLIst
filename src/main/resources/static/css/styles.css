@@ -1,7 +1,7 @@
 /* =====================================================================
    BookList — styles
    Four themes chosen by the user on "Moje konto" (data-theme on <body>):
-   rose (Róż pudrowy, default), lavender (Lawenda), sage (Szałwia) and midnight (Nocny granat).
+   midnight (Nocny granat, default), rose (Róż pudrowy), lavender (Lawenda) and sage (Szałwia).
    The first three have a light and a dark variant that follows the system setting;
    midnight is always dark.
    Fonts are served from /fonts (SIL Open Font License, see fonts/OFL.txt).
@@ -55,7 +55,7 @@
     --nav-height: 64px;
 }
 
-/* ===== Theme: Róż pudrowy (rose, default) ===== */
+/* ===== Theme: Róż pudrowy (rose), also the fallback without data-theme ===== */
 :root, [data-theme="rose"] {
     --bg: #fcf5f6;
     --surface: #ffffff;
@@ -155,7 +155,7 @@
     }
 }
 
-/* ===== Theme: Nocny granat (midnight), always dark ===== */
+/* ===== Theme: Nocny granat (midnight, default), always dark ===== */
 [data-theme="midnight"] {
     color-scheme: dark;
     --bg: #090c14;

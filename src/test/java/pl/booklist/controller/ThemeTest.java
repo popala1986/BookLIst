@@ -48,15 +48,15 @@ class ThemeTest {
     @Test
     @DisplayName("new accounts use the default theme, also on the login page")
     void defaultTheme() throws Exception {
-        assertThat(adminTheme()).isEqualTo(Theme.ROSE);
+        assertThat(adminTheme()).isEqualTo(Theme.MIDNIGHT);
         mockMvc.perform(get("/login"))
-                .andExpect(content().string(containsString("data-theme=\"rose\"")));
+                .andExpect(content().string(containsString("data-theme=\"midnight\"")));
         mockMvc.perform(get("/").with(httpBasic("admin", "admin-password")))
-                .andExpect(content().string(containsString("data-theme=\"rose\"")));
+                .andExpect(content().string(containsString("data-theme=\"midnight\"")));
     }
 
     @Test
-    @DisplayName("the account page offers all three themes with the current one selected")
+    @DisplayName("the account page offers all four themes with the current one selected")
     void accountPage() throws Exception {
         mockMvc.perform(get("/account").with(httpBasic("admin", "admin-password")))
                 .andExpect(status().isOk())
@@ -65,7 +65,7 @@ class ThemeTest {
                 .andExpect(content().string(containsString("Lawenda")))
                 .andExpect(content().string(containsString("Szałwia")))
                 .andExpect(content().string(containsString("Nocny granat")))
-                .andExpect(content().string(containsString("value=\"ROSE\" checked")));
+                .andExpect(content().string(containsString("value=\"MIDNIGHT\" checked")));
     }
 
     @Test
@@ -82,16 +82,16 @@ class ThemeTest {
     }
 
     @Test
-    @DisplayName("the dark blue theme can be chosen too")
-    void changeToMidnight() throws Exception {
+    @DisplayName("a light theme can be chosen instead of the default dark blue one")
+    void changeToRose() throws Exception {
         mockMvc.perform(post("/account/theme").with(httpBasic("admin", "admin-password")).with(csrf())
-                        .param("theme", "MIDNIGHT"))
+                        .param("theme", "ROSE"))
                 .andExpect(redirectedUrl("/account"))
-                .andExpect(flash().attribute("message", containsString("Nocny granat")));
+                .andExpect(flash().attribute("message", containsString("Róż pudrowy")));
 
-        assertThat(adminTheme()).isEqualTo(Theme.MIDNIGHT);
+        assertThat(adminTheme()).isEqualTo(Theme.ROSE);
         mockMvc.perform(get("/").with(httpBasic("admin", "admin-password")))
-                .andExpect(content().string(containsString("data-theme=\"midnight\"")));
+                .andExpect(content().string(containsString("data-theme=\"rose\"")));
     }
 
     @Test
@@ -101,7 +101,7 @@ class ThemeTest {
                         .param("theme", "<script>"))
                 .andExpect(redirectedUrl("/account"));
 
-        assertThat(adminTheme()).isEqualTo(Theme.ROSE);
+        assertThat(adminTheme()).isEqualTo(Theme.MIDNIGHT);
         assertThat(Theme.fromName("lavender")).isEqualTo(Theme.LAVENDER);
         assertThat(Theme.fromName(null)).isEqualTo(Theme.DEFAULT);
         // a value from the database that is no longer a theme does not break the login
